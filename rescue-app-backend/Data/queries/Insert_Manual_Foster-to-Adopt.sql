@@ -4,6 +4,9 @@ In the event a foster adopts, no need for an Adoption Application,
 we can use the same data from their Foster Application to create an adoption record.
 */
 
+-- get ID
+SELECT * FROM public.foster_applications --WHERE Status = 'Pending Review'
+
 INSERT INTO public.adoption_applications (
     submission_date,status,which_animal_text,first_name,last_name,spouse_partner_roommate,primary_email,secondary_email,primary_phone,primary_phone_type,secondary_phone,secondary_phone_type,street_address,apt_unit,city,state_province,zip_postal_code,dwelling_type,rent_or_own,landlord_permission,yard_type,adults_in_home,children_in_home,has_allergies,household_aware,has_current_pets,current_pets_details,current_pets_spayed_neutered,current_pets_vaccinations,previous_pets_details,vet_clinic_name,vet_phone,why_adopt,how_heard,waiver_agreed,e_signature_name,waiver_agreement_timestamp,internal_notes,
 	-- Handle adoption_applications NOT NULL values

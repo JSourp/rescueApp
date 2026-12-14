@@ -1,5 +1,5 @@
 SELECT * FROM public.adoption_applications WHERE which_animal_text = 'Mimosa' --AND first_name = 'Marilyn';
-SELECT * FROM public.adoption_applications WHERE status = 'Approved' ORDER BY submission_date DESC;
+SELECT * FROM public.adoption_applications WHERE status NOT IN ('Rejected','On Hold') ORDER BY submission_date DESC;
 SELECT * FROM public.partnership_sponsorship_applications;
 SELECT * FROM public.volunteer_applications;
 SELECT * FROM public.foster_profiles;
@@ -8,9 +8,11 @@ SELECT * FROM public.adoptionhistory;
 SELECT * FROM public.animal_documents;
 SELECT * FROM public.adopters;
 SELECT * FROM public.animal_images;
-SELECT * FROM public.animals ORDER BY date_created DESC;
-SELECT * FROM public.animals WHERE adoption_status = 'Adopted' ORDER BY date_updated DESC;
+SELECT * FROM public.animals ORDER BY id DESC;
+SELECT * FROM public.animals WHERE adoption_status NOT IN ('Adopted') ORDER BY date_created DESC;
 SELECT * FROM public.users;
+
+SELECT name, breed, date_of_birth, gender, weight FROM public.animals WHERE name IN ('Koa','Juniper','Willow','Aspen','Hazel','Ash');
 
 
 -- Graduates and Adopted count - should match if everything is flowing properly
