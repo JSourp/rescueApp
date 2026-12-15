@@ -185,6 +185,9 @@ export default function AnimalDetailsPage() {
           <p className="mb-4">{animal.story}</p>
           <p className="mb-2">Species: {animal.animalType}</p>
           <p className="mb-2">Breed: {animal.breed}</p>
+          <p className="mb-2">Date of Birth: {animal.dateOfBirth
+            ? format(new Date(new Date(animal.dateOfBirth).valueOf() + new Date(animal.dateOfBirth).getTimezoneOffset() * 60000), "PPP")
+            : "Unknown"}</p>
           <p className="mb-2">Age: {calculateAge(animal.dateOfBirth)}</p>
           <p className="mb-2">Gender: {animal.gender}</p>
           <p className="mb-2">Weight: {animal.weight} lbs</p>
