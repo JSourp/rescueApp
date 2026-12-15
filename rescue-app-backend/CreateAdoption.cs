@@ -150,6 +150,13 @@ namespace rescueApp
                     var app = await _dbContext.AdoptionApplications.FindAsync(adoptionRequest.AdoptionApplicationId.Value);
                     if (app == null) return await CreateErrorResponse(req, HttpStatusCode.NotFound, "Application not found.");
 
+                    // Only pending or approved applications may be used to finalize an adoption.
+                    if (app.Status != "Pending Review" && app.Status != "Approved")
+                    {
+                        await transaction.RollbackAsync();
+                        return await CreateErrorResponse(req, HttpStatusCode.Conflict, "Only pending review or approved applications can be used to finalize an adoption.");
+                    }
+
                     // Hydrate the request object with application data
                     adoptionRequest.AdopterFirstName = app.FirstName;
                     adoptionRequest.AdopterLastName = app.LastName;
@@ -248,11 +255,11 @@ namespace rescueApp
 
 
                 // 9. Save ALL Changes ONCE
-                // If this adoption was created from an application, mark that application as Approved
+                // Approve pending applications without overwriting existing approval information.
                 if (adoptionRequest.AdoptionApplicationId.HasValue)
                 {
                     var applicationToUpdate = await _dbContext.AdoptionApplications.FindAsync(adoptionRequest.AdoptionApplicationId.Value);
-                    if (applicationToUpdate != null)
+                    if (applicationToUpdate != null && applicationToUpdate.Status == "Pending Review")
                     {
                         applicationToUpdate.Status = "Approved";
                         applicationToUpdate.ReviewedByUserId = currentUser.Id;
