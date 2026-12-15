@@ -506,7 +506,7 @@ export default function EditAnimalForm({ animalId, initialAnimalName, onClose, o
 							<div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2 mb-4">
 								{currentImages.map((img) => (
 									<div key={img.id} className={`relative group border rounded ${imagesToDelete.includes(img.id) ? 'opacity-40 border-red-500' : 'border-transparent'}`}>
-										<Image src={img.imageUrl} alt={img.caption || `Animal image ${img.id}`} width={100} height={100} className="object-cover rounded aspect-square" />
+										<Image unoptimized={(img.imageUrl).startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={img.imageUrl} alt={img.caption || `Animal image ${img.id}`} width={100} height={100} className="object-cover rounded aspect-square" />
 										{/* Delete Button Overlay */}
 										{!imagesToDelete.includes(img.id) ? (
 											<button

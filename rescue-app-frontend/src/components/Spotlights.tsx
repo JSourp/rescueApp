@@ -75,7 +75,7 @@ export const Spotlights = (props: Readonly<SpotlightsProps>) => {
               className="relative w-full aspect-w-1 aspect-h-1 lg:aspect-w-16 lg:aspect-h-9"
             >
               <Image
-                src={typeof data.image === 'string' ? data.image : data.image.src}
+                unoptimized={typeof data.image === 'string' && data.image.startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={typeof data.image === 'string' ? data.image : data.image.src}
                 alt={data.name || 'Spotlight Animal'}
                 fill
                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

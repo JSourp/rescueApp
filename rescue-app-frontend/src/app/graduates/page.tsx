@@ -269,7 +269,7 @@ export default function GraduatesPage() {
 									</h2>
 								</div>
 								<Image
-									src={graduate.imageUrl || '/placeholder-image.png'}
+									unoptimized={(graduate.imageUrl || '/placeholder-image.png').startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={graduate.imageUrl || '/placeholder-image.png'}
 									alt={graduate.name ? `${graduate.name}` : ''}
 									width={400}
 									height={300}

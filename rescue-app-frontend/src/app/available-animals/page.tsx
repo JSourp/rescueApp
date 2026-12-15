@@ -201,7 +201,7 @@ export default function AvailableAnimalsPage() {
                       </h2>
                     </div>
                     <Image
-                      src={animal.primaryImageUrl || '/placeholder-image.png'}
+                      unoptimized={(animal.primaryImageUrl || '/placeholder-image.png').startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={animal.primaryImageUrl || '/placeholder-image.png'}
                       alt={animal.name ? `${animal.name}` : ''}
                       width={400}
                       height={300}

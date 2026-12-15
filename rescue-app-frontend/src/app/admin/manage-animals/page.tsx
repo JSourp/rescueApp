@@ -447,7 +447,7 @@ export default function AdminAnimalsPage() {
 												{animalItem.primaryImageUrl ? (
 													<Image
 														// Use primaryImageUrl, fallback to placeholder
-														src={animalItem.primaryImageUrl || '/placeholder-image.png'}
+														unoptimized={(animalItem.primaryImageUrl || '/placeholder-image.png').startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={animalItem.primaryImageUrl || '/placeholder-image.png'}
 														alt={animalItem.name || 'Animal'}
 														width={32}
 														height={32}

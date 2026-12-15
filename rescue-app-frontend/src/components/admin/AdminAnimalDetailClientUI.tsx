@@ -398,7 +398,7 @@ export default function AdminAnimalDetailClientUI({
 						) : (
 								<div className="relative w-full aspect-w-1 aspect-h-1 lg:aspect-w-16 lg:aspect-h-9">
 									<Image
-										src={images[0].imageUrl || '/placeholder-image.png'} // Access the first (and only) image's URL
+										unoptimized={(images[0].imageUrl || '/placeholder-image.png').startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={images[0].imageUrl || '/placeholder-image.png'} // Access the first (and only) image's URL
 										alt={`${animal.name || 'Animal'} picture ${images[0].caption ? `- ${images[0].caption}` : ''}`}
 										fill
 										className="object-cover rounded-lg shadow-md"

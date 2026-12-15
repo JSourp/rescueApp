@@ -150,7 +150,7 @@ export default function AnimalDetailsPage() {
             // --- Case 2: Exactly One Image ---
             <div className="relative w-full aspect-w-1 aspect-h-1 lg:aspect-w-16 lg:aspect-h-9">
               <Image
-                src={images[0].imageUrl || '/placeholder-image.png'} // Access the first (and only) image's URL
+                unoptimized={(images[0].imageUrl || '/placeholder-image.png').startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={images[0].imageUrl || '/placeholder-image.png'} // Access the first (and only) image's URL
                 alt={`${animal.name || 'Animal'} picture ${images[0].caption ? `- ${images[0].caption}` : ''}`}
                   fill
                 className="object-cover rounded-lg shadow-md"
@@ -165,7 +165,7 @@ export default function AnimalDetailsPage() {
                   <div key={image.id || index}> {/* Use unique image ID */}
                     <div className="aspect-w-4 aspect-h-3 bg-gray-100 dark:bg-gray-700 rounded-lg">
                       <Image
-                        src={image.imageUrl} // Use correct camelCase prop
+                        unoptimized={image.imageUrl.startsWith('https://rescueappstorage.blob.core.windows.net/animal-images/')} src={image.imageUrl} // Use correct camelCase prop
                         alt={`${animal.name || 'Animal'} picture ${index + 1} ${image.caption ? `- ${image.caption}` : ''}`}
                         fill
                         className="object-cover rounded-lg"
