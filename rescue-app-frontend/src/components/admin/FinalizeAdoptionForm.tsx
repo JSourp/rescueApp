@@ -35,8 +35,8 @@ export default function FinalizeAdoptionForm({ animal, onClose, onAdoptionComple
 			});
 			if (res.ok) {
 				const data = await res.json();
-				// Only include applications that are Pending Review
-				setApplications((data || []).filter((a: any) => a?.status === 'Pending Review'));
+				// Include pending and previously approved applications
+				setApplications((data || []).filter((a: any) => ['Pending Review', 'Approved'].includes(a?.status)));
 			}
 		};
 		fetchApps();
