@@ -86,13 +86,24 @@ export default function FinalizeAdoptionForm({ animal, onClose, onAdoptionComple
 				<label className={labelBaseClasses}>Select Applicant *</label>
 				<select {...register("adoptionApplicationId", { required: "Required" })} className={inputBaseClasses}>
 					<option value="">-- Choose an application --</option>
-					{applications.map(app => {
-						const displayName = `${app.applicantName || ''}`;
-						const displayEmail = app.primaryEmail || 'No Email';
+					{[
+						{ status: 'Pending Review', label: 'Pending Review Applications' },
+						{ status: 'Approved', label: 'Previously Approved Applications' },
+					].map(group => {
+						const groupApplications = applications.filter(app => app.status === group.status);
+						if (groupApplications.length === 0) return null;
 						return (
-							<option key={app.id} value={app.id}>
-								{displayName} ({displayEmail})
-							</option>
+							<optgroup key={group.status} label={group.label}>
+								{groupApplications.map(app => {
+									const displayName = `${app.applicantName || ''}`;
+									const displayEmail = app.primaryEmail || 'No Email';
+									return (
+										<option key={app.id} value={app.id}>
+											{displayName} ({displayEmail})
+										</option>
+									);
+								})}
+							</optgroup>
 						);
 					})}
 				</select>
