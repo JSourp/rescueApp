@@ -8,6 +8,10 @@ import { Animal } from '@/types/animal';
 import { format } from 'date-fns';
 import { FinalizeAdoptionFormDetail } from '@/types/finalizeAdoptionFormDetail';
 
+type FinalizeAdoptionFields = Omit<FinalizeAdoptionFormDetail, 'adoptionApplicationId'> & {
+	adoptionApplicationId: string;
+};
+
 interface FinalizeAdoptionFormProps {
 	animal: Animal;
 	onClose: () => void;
@@ -16,12 +20,13 @@ interface FinalizeAdoptionFormProps {
 
 export default function FinalizeAdoptionForm({ animal, onClose, onAdoptionComplete }: FinalizeAdoptionFormProps) {
 	const [applications, setApplications] = useState<any[]>([]);
+	const [applicantSearch, setApplicantSearch] = useState('');
 	const [isProcessing, setIsProcessing] = useState<boolean>(false);
 	const [apiError, setApiError] = useState<string | null>(null);
 
-	const { register, handleSubmit, formState: { errors } } = useForm<FinalizeAdoptionFormDetail>({
+	const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FinalizeAdoptionFields>({
 		defaultValues: {
-			adoptionApplicationId: undefined,
+			adoptionApplicationId: '',
 			adoptionDate: format(new Date(), 'yyyy-MM-dd'),
 			notes: '',
 		},
@@ -42,7 +47,23 @@ export default function FinalizeAdoptionForm({ animal, onClose, onAdoptionComple
 		fetchApps();
 	}, []);
 
-	const handleFinalize: SubmitHandler<FinalizeAdoptionFormDetail> = async (formData) => {
+	const selectedApplicationId = watch('adoptionApplicationId');
+	const matchesApplicant = (app: any, search: string) => {
+		const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+		const applicant = `${app.applicantName || ''} ${app.primaryEmail || ''}`.toLowerCase();
+		return terms.every(term => applicant.includes(term));
+	};
+	const filteredApplications = applications.filter(app => matchesApplicant(app, applicantSearch));
+
+	const handleApplicantSearch = (search: string) => {
+		setApplicantSearch(search);
+		if (selectedApplicationId && !applications.some(app => String(app.id) === selectedApplicationId && matchesApplicant(app, search))) {
+			// Never leave a hidden applicant selected when the search changes.
+			setValue('adoptionApplicationId', '', { shouldDirty: true, shouldValidate: true });
+		}
+	};
+
+	const handleFinalize: SubmitHandler<FinalizeAdoptionFields> = async (formData) => {
 		setIsProcessing(true);
 		setApiError(null);
 
@@ -83,14 +104,32 @@ export default function FinalizeAdoptionForm({ animal, onClose, onAdoptionComple
 			<h3 className="text-xl font-semibold mb-4">Finalize Adoption for {animal.name}</h3>
 
 			<div className="mb-4">
-				<label className={labelBaseClasses}>Select Applicant *</label>
-				<select {...register("adoptionApplicationId", { required: "Required" })} className={inputBaseClasses}>
+				<label htmlFor="applicantSearch" className={labelBaseClasses}>Search Applicants</label>
+				<div className="flex gap-2 mb-2">
+					<input
+						id="applicantSearch"
+						type="search"
+						value={applicantSearch}
+						onChange={e => handleApplicantSearch(e.target.value)}
+						onKeyDown={e => { if (e.key === "Enter") e.preventDefault(); }}
+						placeholder="Search by name or email..."
+						className={inputBaseClasses}
+					/>
+					{applicantSearch && <button type="button" onClick={() => handleApplicantSearch("")} className="px-3 border rounded">Clear</button>}
+				</div>
+				{applicantSearch.trim() && (
+					<p role="status" className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+						{filteredApplications.length === 0 ? "No applicants match your search." : `${filteredApplications.length} matching application${filteredApplications.length === 1 ? "" : "s"}`}
+					</p>
+				)}
+				<label htmlFor="adoptionApplicationId" className={labelBaseClasses}>Select Applicant *</label>
+				<select id="adoptionApplicationId" {...register("adoptionApplicationId", { required: "Required" })} value={selectedApplicationId} className={inputBaseClasses}>
 					<option value="">-- Choose an application --</option>
 					{[
 						{ status: 'Pending Review', label: 'Pending Review Applications' },
 						{ status: 'Approved', label: 'Previously Approved Applications' },
 					].map(group => {
-						const groupApplications = applications.filter(app => app.status === group.status);
+						const groupApplications = filteredApplications.filter(app => app.status === group.status);
 						if (groupApplications.length === 0) return null;
 						return (
 							<optgroup key={group.status} label={group.label}>
